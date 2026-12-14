@@ -1,0 +1,177 @@
+.root {
+  --font-anek: "Anek Bangla";
+  --l3-primary: var(--color-primary, #e81f8c);
+  --l3-on-primary: var(--color-primary-text, #ffffff);
+  --l3-dark: var(--color-secondary, #111014);
+  --l3-on-dark: var(--color-secondary-text, #ffffff);
+  --l3-bg: #f3f2f5;
+  --l3-card: #ffffff;
+  --l3-ink: #121116;
+  --l3-muted: #6b6873;
+  --l3-line: #e6e4ea;
+  --l3-soft: color-mix(in srgb, var(--l3-primary) 7%, #ffffff);
+  --l3-tint: color-mix(in srgb, var(--l3-primary) 15%, #ffffff);
+  --l3-deep: color-mix(in srgb, var(--l3-primary) 75%, #000000);
+
+  font-family: var(--font-urbanist), var(--font-anek), system-ui, sans-serif;
+  color: var(--l3-ink);
+  background: var(--l3-bg);
+  overflow-x: clip;
+}
+
+.card {
+  background: var(--l3-card);
+  border-radius: 1.75rem;
+  box-shadow: 0 1px 0 rgba(18, 17, 22, 0.04), 0 12px 32px -20px rgba(18, 17, 22, 0.18);
+}
+
+.gradientCard {
+  background:
+    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, #fff 22%, transparent), transparent 50%),
+    linear-gradient(140deg, var(--l3-primary), var(--l3-deep));
+  color: var(--l3-on-primary);
+}
+
+.btn {
+  background: var(--l3-primary);
+  color: var(--l3-on-primary);
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--l3-primary) 85%, transparent);
+}
+.btn:hover {
+  background: var(--l3-deep);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:focus-visible,
+.focusRing:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--l3-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.noScrollbar {
+  scrollbar-width: none;
+}
+.noScrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pop {
+  animation: pop 0.3s ease;
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.live {
+  animation: live 1.4s ease-in-out infinite;
+}
+@keyframes live {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--l3-primary) 60%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+/* Floating label inputs */
+.field {
+  position: relative;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1.5px solid var(--l3-line);
+  background: var(--l3-card);
+  padding: 1.45rem 1rem 0.55rem;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  resize: none;
+}
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--l3-primary);
+  box-shadow: 0 0 0 4px var(--l3-tint);
+}
+.field label {
+  position: absolute;
+  left: 1rem;
+  top: 1.05rem;
+  color: var(--l3-muted);
+  pointer-events: none;
+  transition: all 0.15s ease;
+}
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field textarea:focus + label,
+.field textarea:not(:placeholder-shown) + label {
+  top: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--l3-primary);
+}
+.fieldError input,
+.fieldError textarea {
+  border-color: #ef4444;
+}
+
+/* Rich text coming from the admin panel */
+.rich {
+  color: var(--l3-muted);
+  line-height: 1.8;
+}
+.rich > :global(*:first-child) {
+  margin-top: 0;
+}
+.rich :global(h1),
+.rich :global(h2),
+.rich :global(h3),
+.rich :global(h4) {
+  color: var(--l3-ink);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1.5rem 0 0.5rem;
+}
+.rich :global(p) {
+  margin: 0 0 0.85rem;
+}
+.rich :global(strong) {
+  color: var(--l3-ink);
+}
+.rich :global(a) {
+  color: var(--l3-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich :global(ul),
+.rich :global(ol) {
+  margin: 0 0 1rem 1.2rem;
+  list-style: disc;
+}
+.rich :global(ol) {
+  list-style: decimal;
+}
+.rich :global(li) {
+  margin: 0.35rem 0;
+}
+.rich :global(li p) {
+  margin: 0;
+}
+.rich :global(li)::marker {
+  color: var(--l3-primary);
+}
+
+/* Collapsed long text */
+.fade {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq[open] .faqIcon {
+  transform: rotate(180deg);
+}

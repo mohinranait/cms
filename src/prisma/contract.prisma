@@ -1,0 +1,185 @@
+// use prisma-8
+
+// CMS data contract. Commerce data (products, categories, cart, orders,
+// customers) is NOT stored here; it comes from the AMS API per tenant.
+//
+// After editing this file run `pnpm db:emit` to regenerate
+// contract.json / contract.d.ts.
+
+model mixin Timestamps {
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Users & auth
+// ---------------------------------------------------------------------------
+
+/// A person who signs in to the admin panel.
+model User {
+  id           Uuid          @id @onCreate(uuid(7))
+  /// Stored lower-case
+  email        String        @unique
+  name         String
+  /// scrypt hash, see src/lib/password.ts
+  passwordHash String
+  sessions     Session[]
+  memberships  StoreMember[]
+  +Timestamps
+
+  @@map("users")
+}
+
+/// A signed-in browser. The cookie holds a random token; only its hash is stored.
+model Session {
+  /// SHA-256 hex of the session token
+  id        String            @id
+  userId    Uuid
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt temporal.CreatedAt
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+enum MemberRole {
+  @@type("pg/text@1")
+  OWNER = "owner"
+  STAFF = "staff"
+}
+
+/// Which users can manage which store.
+model StoreMember {
+  id       Uuid       @id @onCreate(uuid(7))
+  role     MemberRole @default(OWNER)
+  tenantId Uuid
+  tenant   Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId   Uuid
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  +Timestamps
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@map("store_members")
+}
+
+// ---------------------------------------------------------------------------
+// Stores
+// ---------------------------------------------------------------------------
+
+enum TenantStatus {
+  @@type("pg/text@1")
+  ACTIVE    = "active"
+  SUSPENDED = "suspended"
+}
+
+/// One storefront (client shop) served by this CMS.
+model Tenant {
+  id       Uuid            @id @onCreate(uuid(7))
+  /// URL-safe identifier, e.g. "glossyglow". Also the free subdomain.
+  slug     String          @unique
+  name     String
+  status   TenantStatus    @default(ACTIVE)
+  domains  Domain[]
+  members  StoreMember[]
+  settings TenantSettings?
+  theme    ThemeConfig?
+  media    Media[]
+  sliders  Slider[]
+  +Timestamps
+
+  @@map("tenants")
+}
+
+/// Per-store connection settings. Secrets are encrypted, see src/lib/crypto.ts.
+model TenantSettings {
+  tenantId         Uuid      @id
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// AMS API base URL, e.g. "https://software.akaarserver.xyz/api/v5"
+  amsBaseUrl       String
+  amsPublicKey     String?
+  /// AES-256-GCM encrypted AMS private key
+  amsPrivateKeyEnc String?
+  /// Last time the AMS keys were tested successfully
+  amsConnectedAt   DateTime?
+
+  // SSLCommerz
+  sslczStoreId          String?
+  sslczStorePasswordEnc String?
+  sslczLive             Boolean @default(false)
+
+  // bKash tokenized checkout
+  bkashBaseUrl      String?
+  bkashAppKey       String?
+  bkashAppSecretEnc String?
+  bkashUsername     String?
+  bkashPasswordEnc  String?
+  +Timestamps
+
+  @@map("tenant_settings")
+}
+
+/// The store's theme: global settings and page sections.
+/// `draft` is what the editor changes; `published` is what visitors see.
+/// Both follow the ThemeDocument type in src/features/theme/types.ts.
+model ThemeConfig {
+  tenantId    Uuid                 @id
+  tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// Code theme that renders the store, e.g. "basic"
+  themeKey    String               @default("basic")
+  draft       Json(storage: jsonb)
+  published   Json(storage: jsonb)
+  publishedAt DateTime?
+  +Timestamps
+
+  @@map("theme_configs")
+}
+
+/// A hostname that resolves to a tenant (custom domain or subdomain).
+model Domain {
+  id        Uuid    @id @onCreate(uuid(7))
+  /// Lower-case hostname without protocol or port, e.g. "shop.example.com"
+  hostname          String    @unique
+  isPrimary         Boolean   @default(false)
+  /// Value the owner puts in the TXT record _akaar-verify.<hostname>
+  verificationToken String    @default("")
+  /// Set once the TXT record was found; only verified domains serve the store
+  verifiedAt        DateTime?
+  tenantId          Uuid
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  +Timestamps
+
+  @@index([tenantId])
+  @@map("domains")
+}
+
+/// An image uploaded in the theme editor. Stored in the database (no file
+/// storage service needed) and served by GET /media/<id>.
+model Media {
+  id        Uuid              @id @onCreate(uuid(7))
+  tenantId  Uuid
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  filename  String
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt temporal.CreatedAt
+
+  @@index([tenantId])
+  @@map("media")
+}
+
+/// A slider the owner builds under Admin → Sliders and places on pages with
+/// the "Slider" widget. `slides` follows the Slide type in features/sliders/types.ts.
+model Slider {
+  id       Uuid                 @id @onCreate(uuid(7))
+  tenantId Uuid
+  tenant   Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name     String
+  slides   Json(storage: jsonb)
+  +Timestamps
+
+  @@index([tenantId])
+  @@map("sliders")
+}

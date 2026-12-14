@@ -1,0 +1,167 @@
+.root {
+  --font-hind: "Hind Siliguri";
+  --l4-accent: var(--color-primary, #e81f8c);
+  --l4-on-accent: var(--color-primary-text, #ffffff);
+  --l4-dark: var(--color-secondary, #16151a);
+  --l4-on-dark: var(--color-secondary-text, #ffffff);
+  --l4-soft: color-mix(in srgb, var(--l4-accent) 7%, #ffffff);
+  --l4-tint: color-mix(in srgb, var(--l4-accent) 14%, #ffffff);
+  --l4-ink: #16151a;
+  --l4-muted: #6b6a72;
+  --l4-line: #e8e7ec;
+  --l4-subtle: #f6f6f8;
+
+  font-family: var(--font-dm-sans), var(--font-hind), system-ui, sans-serif;
+  color: var(--l4-ink);
+  background: #ffffff;
+  overflow-x: clip;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--l4-line);
+  border-radius: 1rem;
+}
+
+.shadow {
+  box-shadow: 0 1px 2px rgba(22, 21, 26, 0.04), 0 8px 24px -12px rgba(22, 21, 26, 0.12);
+}
+
+.btn {
+  background: var(--l4-accent);
+  color: var(--l4-on-accent);
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.btn:hover {
+  filter: brightness(0.94);
+}
+.btn:active {
+  transform: scale(0.99);
+}
+
+.btnDark {
+  background: var(--l4-dark);
+  color: var(--l4-on-dark);
+  transition: opacity 0.15s ease;
+}
+.btnDark:hover {
+  opacity: 0.9;
+}
+
+.btnOutline {
+  border: 1.5px solid var(--l4-ink);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.btnOutline:hover {
+  background: var(--l4-ink);
+  color: #fff;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--l4-line);
+  border-radius: 0.65rem;
+  background: #fff;
+  padding: 0.8rem 0.95rem;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input:focus {
+  border-color: var(--l4-accent);
+  box-shadow: 0 0 0 3px var(--l4-tint);
+}
+.inputError {
+  border-color: #dc2626;
+}
+
+.noScrollbar {
+  scrollbar-width: none;
+}
+.noScrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rich text coming from the admin panel */
+.rich {
+  color: #4b4a52;
+  line-height: 1.8;
+  font-size: 0.97rem;
+}
+.rich > :global(*:first-child) {
+  margin-top: 0;
+}
+.rich :global(h1),
+.rich :global(h2),
+.rich :global(h3),
+.rich :global(h4) {
+  color: var(--l4-ink);
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 1.6rem 0 0.5rem;
+}
+.rich :global(p) {
+  margin: 0 0 0.8rem;
+}
+.rich :global(strong) {
+  color: var(--l4-ink);
+  font-weight: 600;
+}
+.rich :global(a) {
+  color: var(--l4-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich :global(ul),
+.rich :global(ol) {
+  margin: 0 0 1rem 1.15rem;
+  list-style: disc;
+}
+.rich :global(ol) {
+  list-style: decimal;
+}
+.rich :global(li) {
+  margin: 0.35rem 0;
+}
+.rich :global(li p) {
+  margin: 0;
+}
+.rich :global(li)::marker {
+  color: var(--l4-accent);
+}
+
+/* Specification table */
+.spec :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+.spec :global(tr:first-child th) {
+  display: none;
+}
+.spec :global(th p),
+.spec :global(td p) {
+  margin: 0;
+}
+.spec :global(td) {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--l4-line);
+  vertical-align: top;
+}
+.spec :global(tr:nth-child(even) td) {
+  background: var(--l4-subtle);
+}
+.spec :global(td:first-child) {
+  color: var(--l4-muted);
+  width: 38%;
+}
+.spec :global(a) {
+  color: var(--l4-accent);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq[open] .faqIcon {
+  transform: rotate(45deg);
+}

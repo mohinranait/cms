@@ -1,0 +1,235 @@
+.root {
+  --font-hind: "Hind Siliguri";
+  --lp-primary: var(--color-primary, #e81f8c);
+  --lp-on-primary: var(--color-primary-text, #ffffff);
+  --lp-dark: #1a1019;
+  --lp-on-dark: #ffffff;
+  --lp-soft: color-mix(in srgb, var(--lp-primary) 6%, #ffffff);
+  --lp-tint: color-mix(in srgb, var(--lp-primary) 14%, #ffffff);
+  --lp-deep: color-mix(in srgb, var(--lp-primary) 70%, #000000);
+  --lp-ink: #1d1320;
+  --lp-muted: #6f6371;
+  --lp-line: color-mix(in srgb, var(--lp-primary) 12%, #ececec);
+
+  font-family: var(--font-hind), var(--font-dm-sans), system-ui, sans-serif;
+  color: var(--lp-ink);
+  background: #fffafc;
+  overflow-x: clip;
+}
+
+.display {
+  font-family: var(--font-urbanist), var(--font-hind), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.heroBg {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, var(--lp-tint), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 30%, color-mix(in srgb, var(--lp-primary) 9%, #fff), transparent 60%),
+    linear-gradient(180deg, #fff 0%, var(--lp-soft) 100%);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.45;
+  pointer-events: none;
+  background: var(--lp-primary);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+}
+
+/* Primary call to action with a soft moving shine */
+.cta {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--lp-primary), var(--lp-deep));
+  color: var(--lp-on-primary);
+  box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--lp-primary) 65%, transparent);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -12px color-mix(in srgb, var(--lp-primary) 75%, transparent);
+}
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shine 3.2s ease-in-out infinite;
+}
+@keyframes shine {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.pulseDot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.noScrollbar {
+  scrollbar-width: none;
+}
+.noScrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rich text coming from the admin panel */
+.rich {
+  color: var(--lp-muted);
+  line-height: 1.8;
+  font-size: 1rem;
+}
+.rich :global(h1),
+.rich :global(h2),
+.rich :global(h3),
+.rich :global(h4) {
+  color: var(--lp-ink);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  margin: 1.6rem 0 0.6rem;
+}
+.rich > :global(*:first-child) {
+  margin-top: 0;
+}
+.rich :global(p) {
+  margin: 0 0 0.9rem;
+}
+.rich :global(strong) {
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+.rich :global(a) {
+  color: var(--lp-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rich :global(ul),
+.rich :global(ol) {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+.rich :global(li) {
+  position: relative;
+  padding-left: 2rem;
+}
+.rich :global(li p) {
+  margin: 0;
+}
+.rich :global(ul li)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background-color: var(--lp-tint);
+}
+.rich :global(ul li)::after {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: 0.6rem;
+  width: 0.65rem;
+  height: 0.35rem;
+  border-left: 2px solid var(--lp-primary);
+  border-bottom: 2px solid var(--lp-primary);
+  transform: rotate(-45deg);
+}
+.rich :global(ol) {
+  counter-reset: lp;
+}
+.rich :global(ol li) {
+  counter-increment: lp;
+}
+.rich :global(ol li)::before {
+  content: counter(lp);
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 9999px;
+  background: var(--lp-primary);
+  color: var(--lp-on-primary);
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+}
+
+/* Specification table */
+.spec :global(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+}
+.spec :global(th) {
+  text-align: left;
+  padding: 0.9rem 1.1rem;
+  background: var(--lp-dark);
+  color: var(--lp-on-dark);
+  font-weight: 600;
+}
+.spec :global(th:first-child) {
+  border-top-left-radius: 1rem;
+}
+.spec :global(th:last-child) {
+  border-top-right-radius: 1rem;
+}
+.spec :global(th p),
+.spec :global(td p) {
+  margin: 0;
+}
+.spec :global(td) {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--lp-line);
+  color: var(--lp-muted);
+  vertical-align: top;
+}
+.spec :global(td:first-child) {
+  color: var(--lp-ink);
+  font-weight: 600;
+  width: 38%;
+}
+.spec :global(tr:nth-child(even) td) {
+  background: var(--lp-soft);
+}
+.spec :global(a) {
+  color: var(--lp-primary);
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq[open] .faqIcon {
+  transform: rotate(45deg);
+  background: var(--lp-primary);
+  color: var(--lp-on-primary);
+}
