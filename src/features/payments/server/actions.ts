@@ -4,7 +4,8 @@ import { refresh } from "next/cache";
 import { db } from "@/prisma/db";
 import { encrypt } from "@/lib/crypto";
 import { type FormState, formValues, zodFormError } from "@/lib/form-state";
-import { requireStore } from "@/features/stores/server/queries";
+import { isOwner, requireStore } from "@/features/stores/server/queries";
+import { OWNER_ONLY } from "@/features/stores/permissions";
 import { invalidateStore } from "@/features/storefront/server/cache";
 import { bkashSchema, sslczSchema } from "../schemas";
 
@@ -12,6 +13,7 @@ const SECRET_FIELDS = ["sslczStorePassword", "bkashAppSecret", "bkashPassword"];
 
 export async function saveSslczAction(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const { store } = await requireStore(slug);
+  if (!isOwner(store)) return OWNER_ONLY;
   const parsed = sslczSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return zodFormError(parsed.error, formData, SECRET_FIELDS);
   const { sslczStoreId, sslczStorePassword, sslczLive } = parsed.data;
@@ -40,6 +42,7 @@ export async function saveSslczAction(slug: string, _prev: FormState, formData: 
 
 export async function saveBkashAction(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const { store } = await requireStore(slug);
+  if (!isOwner(store)) return OWNER_ONLY;
   const parsed = bkashSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return zodFormError(parsed.error, formData, SECRET_FIELDS);
   const { bkashBaseUrl, bkashAppKey, bkashAppSecret, bkashUsername, bkashPassword } = parsed.data;

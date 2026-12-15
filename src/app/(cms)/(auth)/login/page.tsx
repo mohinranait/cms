@@ -4,15 +4,16 @@ import { LoginForm } from "@/features/auth/components/login-form";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { next } = await searchParams;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Log in</CardTitle>
-        <CardDescription>Manage your stores</CardDescription>
+        <CardTitle>Welcome back</CardTitle>
+        <CardDescription>Log in to manage your stores</CardDescription>
       </CardHeader>
       <CardContent>
-        <LoginForm />
+        <LoginForm next={typeof next === "string" ? next : undefined} />
       </CardContent>
     </Card>
   );

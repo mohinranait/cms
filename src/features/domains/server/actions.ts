@@ -5,7 +5,8 @@ import { refresh } from "next/cache";
 import { db } from "@/prisma/db";
 import { randomToken } from "@/lib/crypto";
 import { type FormState, formValues, zodFormError } from "@/lib/form-state";
-import { requireStore } from "@/features/stores/server/queries";
+import { isOwner, requireStore } from "@/features/stores/server/queries";
+import { OWNER_ONLY } from "@/features/stores/permissions";
 import { invalidateHosts, invalidateStore } from "@/features/storefront/server/cache";
 import { isAdminHost, rootDomain } from "@/features/storefront/hosts";
 import { addDomainSchema, verificationRecordName } from "../schemas";
@@ -16,6 +17,7 @@ export async function addDomainAction(
   formData: FormData,
 ): Promise<FormState> {
   const { store } = await requireStore(slug);
+  if (!isOwner(store)) return OWNER_ONLY;
   const parsed = addDomainSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return zodFormError(parsed.error, formData);
   const { hostname } = parsed.data;
@@ -47,6 +49,7 @@ export type DomainActionResult = { ok: true; message: string } | { ok: false; er
 
 async function ownDomain(slug: string, domainId: string) {
   const { store } = await requireStore(slug);
+  if (!isOwner(store)) throw new Error(OWNER_ONLY.error);
   const domain = await db.orm.public.Domain.where({ id: domainId, tenantId: store.id }).first();
   if (!domain) throw new Error("Domain not found");
   return { store, domain };

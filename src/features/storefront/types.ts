@@ -25,6 +25,10 @@ export interface StorefrontContext {
   /** Published theme, or the draft when previewing from the editor */
   theme: ThemeDocument;
   preview: boolean;
+  /** Previewing another theme than the store's current one (theme gallery) */
+  themePreview: boolean;
+  /** Rendered inside the page builder (edit mode) */
+  builderEdit: boolean;
 }
 
 /** Browser-safe store config (no private keys). */

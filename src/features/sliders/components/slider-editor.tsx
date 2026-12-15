@@ -30,7 +30,7 @@ export function SliderEditor({ slug, slider }: { slug: string; slider: SliderDet
     return res.url;
   }
 
-  function update(id: string, key: keyof Slide, value: string) {
+  function update<K extends keyof Slide>(id: string, key: K, value: Slide[K]) {
     setSlides((list) => list.map((s) => (s.id === id ? { ...s, [key]: value } : s)));
   }
 
@@ -149,6 +149,37 @@ export function SliderEditor({ slug, slider }: { slug: string; slider: SliderDet
                 onChange={(e) => update(s.id, "buttonLink", e.target.value)}
               />
               <p className="text-xs text-muted-foreground">Without a button, the whole slide links here.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor={`${s.id}-bg`}>Background color</Label>
+                <div className="flex gap-2">
+                  <input type="color" aria-label="Pick background color" className="h-8 w-10 cursor-pointer rounded border" value={/^#[0-9a-f]{6}$/i.test(s.bgColor) ? s.bgColor : "#e5e7eb"} onChange={(e) => update(s.id, "bgColor", e.target.value)} />
+                  <Input id={`${s.id}-bg`} value={s.bgColor} placeholder="None" onChange={(e) => update(s.id, "bgColor", e.target.value.trim())} />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={`${s.id}-align`}>Text alignment</Label>
+                <select id={`${s.id}-align`} className="h-8 w-full rounded-lg border bg-transparent px-2 text-sm" value={s.align} onChange={(e) => update(s.id, "align", e.target.value as Slide["align"])}>
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                  <option value="right">Right</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={`${s.id}-pos`}>Image position</Label>
+                <select id={`${s.id}-pos`} className="h-8 w-full rounded-lg border bg-transparent px-2 text-sm" value={s.imagePosition} onChange={(e) => update(s.id, "imagePosition", e.target.value as Slide["imagePosition"])}>
+                  <option value="center">Center</option>
+                  <option value="top">Top</option>
+                  <option value="bottom">Bottom</option>
+                  <option value="left">Left</option>
+                  <option value="right">Right</option>
+                </select>
+              </div>
+              <label className="flex items-center gap-2 pt-6 text-sm">
+                <input type="checkbox" checked={s.active} onChange={(e) => update(s.id, "active", e.target.checked)} />
+                Active (shown on the store)
+              </label>
             </div>
           </CardContent>
         </Card>

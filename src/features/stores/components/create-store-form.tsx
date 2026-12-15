@@ -4,24 +4,20 @@ import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/forms/form-message";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { TextField } from "@/components/forms/text-field";
-import { FieldGroup } from "@/components/ui/field";
+import { FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { initialFormState } from "@/lib/form-state";
+import type { RegionOptions } from "@/lib/regions";
+import { slugify } from "../schemas";
 import { createStoreAction } from "../server/actions";
+import { DEFAULT_STORE_PROFILE, StoreDetailsFields } from "./store-details-fields";
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-}
-
-export function CreateStoreForm() {
+export function CreateStoreForm({ regions, rootDomain }: { regions: RegionOptions; rootDomain: string }) {
   const [state, action] = useActionState(createStoreAction, initialFormState);
   const [name, setName] = useState(state.values?.name ?? "");
   const [slug, setSlug] = useState(state.values?.slug ?? "");
-  // Keep suggesting a slug from the name until the user edits it by hand.
+  // Follow the name until the user edits the URL by hand.
   const [slugTouched, setSlugTouched] = useState(!!state.values?.slug);
+  const shownSlug = slugTouched ? slug : slugify(name);
 
   return (
     <form action={action} noValidate>
@@ -30,29 +26,39 @@ export function CreateStoreForm() {
         <TextField
           name="name"
           label="Store name"
-          placeholder="Glossy Glow"
+          placeholder="My Fashion Store"
           value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (!slugTouched) setSlug(slugify(e.target.value));
-          }}
+          onChange={(e) => setName(e.target.value)}
           errors={state.fieldErrors?.name}
+          autoFocus
           required
         />
+        {/* Untouched: submit blank so the server picks a free slug from the name. */}
+        {!slugTouched && <input type="hidden" name="slug" value="" />}
         <TextField
-          name="slug"
+          name={slugTouched ? "slug" : "slugPreview"}
+          id="slug"
           label="Store URL"
-          placeholder="glossyglow"
-          value={slug}
+          placeholder="my-fashion-store"
+          value={shownSlug}
           onChange={(e) => {
             setSlugTouched(true);
             setSlug(e.target.value.toLowerCase());
           }}
-          description="Lowercase letters, numbers and hyphens. Used for your free subdomain and can't be changed later."
+          description={
+            <>
+              Your free address:{" "}
+              <span className="font-medium break-all text-foreground">
+                {shownSlug || "your-store"}.{rootDomain}
+              </span>
+              . If it&apos;s taken we add a number. It can&apos;t be changed later.
+            </>
+          }
           errors={state.fieldErrors?.slug}
-          required
         />
-        <SubmitButton>Create store</SubmitButton>
+        <FieldSeparator>Store details</FieldSeparator>
+        <StoreDetailsFields state={state} defaults={DEFAULT_STORE_PROFILE} regions={regions} />
+        <SubmitButton className="w-full sm:w-auto">Create store</SubmitButton>
       </FieldGroup>
     </form>
   );

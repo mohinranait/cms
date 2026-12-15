@@ -47,6 +47,11 @@ export function storeUrl(host: string): string {
   return `${protocolFor(host)}://${normalizeHost(host)}`;
 }
 
+/** Absolute URL on the admin host, e.g. for links in emails. */
+export function adminUrl(path = "/"): string {
+  return `${storeUrl(rootDomain())}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 /** Request header the proxy uses to pass the store host to pages. */
 export const STORE_HOST_HEADER = "x-akaar-store-host";
 /** Request header carrying a preview token (theme editor). */

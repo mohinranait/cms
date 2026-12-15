@@ -162,7 +162,12 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { state, openMobile, setOpenMobile } = useSidebar()
+  // Read the breakpoint here, not from the provider: a Sidebar inside a
+  // <Suspense> hydrates after the provider already knows it's mobile, and
+  // must first render what the server rendered (desktop) to avoid a
+  // hydration mismatch. useIsMobile() starts from the server snapshot.
+  const isMobile = useIsMobile()
 
   if (collapsible === "none") {
     return (

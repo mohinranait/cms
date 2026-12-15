@@ -10,6 +10,7 @@ import type { ThemeDocument } from "@/features/theme/types";
 import { verifyPreviewToken } from "@/features/theme/server/preview-token";
 import { getThemeSchema } from "@/themes";
 import { themeKeys } from "@/themes/keys";
+import { BUILDER_HEADER, isBuilderTheme } from "@/builder/theme-keys";
 import { HOSTS_TAG, tenantTag } from "./cache";
 import {
   PREVIEW_HEADER,
@@ -105,10 +106,12 @@ export const resolveStorefront = cache(
     const currentKey = t.theme?.themeKey ?? null;
     // Previewing another theme (theme gallery) shows its defaults; previewing
     // the current one (editor) shows the draft.
-    const themeKey = grant?.themeKey && themeKeys.includes(grant.themeKey) ? grant.themeKey : currentKey;
-    const schema = getThemeSchema(themeKey);
+    const themeKey =
+      grant?.themeKey && (themeKeys.includes(grant.themeKey) || isBuilderTheme(grant.themeKey)) ? grant.themeKey : currentKey;
+    const builder = isBuilderTheme(themeKey);
+    const schema = getThemeSchema(builder ? null : themeKey);
     const theme: ThemeDocument =
-      themeKey !== currentKey
+      builder || themeKey !== currentKey
         ? defaultDocument(schema)
         : normalizeDocument(schema, preview ? t.theme?.draft : t.theme?.published);
     const s = t.settings;
@@ -144,9 +147,12 @@ export const resolveStorefront = cache(
               }
             : null,
       },
-      themeKey: schema.key,
+      themeKey: builder ? themeKey! : schema.key,
       theme,
       preview,
+      /** Previewing another theme than the store's current one (theme gallery) */
+      themePreview: themeKey !== currentKey,
+      builderEdit: false,
     };
   },
 );
@@ -160,7 +166,8 @@ export async function getStorefront(): Promise<StorefrontContext> {
   const host = h.get(STORE_HOST_HEADER) ?? h.get("host") ?? "";
   const store = await resolveStorefront(host, h.get(PREVIEW_HEADER));
   if (!store) notFound();
-  return store;
+  // Outlines, "+" buttons and click-to-select only inside the editor.
+  return store.preview && h.get(BUILDER_HEADER) === "1" ? { ...store, builderEdit: true } : store;
 }
 
 /** The part of the store config that is safe to send to the browser. */

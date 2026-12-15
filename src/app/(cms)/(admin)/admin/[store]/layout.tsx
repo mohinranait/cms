@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { EmailVerificationNotice } from "@/components/layout/email-verification-notice";
 import { Sidebar, SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { listStoresForUser, requireStore } from "@/features/stores/server/queries";
 
@@ -9,7 +10,10 @@ export default function StoreLayout({ children, params }: LayoutProps<"/admin/[s
       <Suspense fallback={<Sidebar collapsible="icon" />}>
         <StoreSidebar params={params} />
       </Suspense>
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset className="min-w-0">
+        <EmailVerificationNotice />
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   );
 }

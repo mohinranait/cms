@@ -8,13 +8,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { selectThemeAction } from "../server/actions";
+import { selectBuilderThemeAction } from "@/features/builder/server/actions";
 
 export interface GalleryTheme {
   key: string;
   name: string;
   description: string;
   swatch: [string, string];
-  sectionCount: number;
+  /** Shown under the description */
+  note: string;
+  /** Builder themes keep pages and content when switching */
+  engine: "builder" | "legacy";
   /** Store URL showing this theme with the store's own data */
   previewUrl: string;
 }
@@ -32,8 +36,21 @@ export function ThemeGallery({ slug, themes, currentKey }: ThemeGalleryProps) {
   const [choosing, setChoosing] = useState<string | null>(null);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
 
-  function choose(key: string) {
-    // Switching from a customized theme replaces it: ask once more.
+  function choose(key: string, engine: GalleryTheme["engine"]) {
+    if (engine === "builder") {
+      setChoosing(key);
+      start(async () => {
+        const res = await selectBuilderThemeAction(slug, key);
+        if (!res.ok) {
+          toast.error(res.error);
+          return;
+        }
+        toast.success("Theme applied. Your pages and content are kept.");
+        router.push(`/admin/${slug}/builder`);
+      });
+      return;
+    }
+    // Switching to a code theme replaces its customizations: ask once more.
     if (currentKey && confirmKey !== key) {
       setConfirmKey(key);
       return;
@@ -73,7 +90,7 @@ export function ThemeGallery({ slug, themes, currentKey }: ThemeGalleryProps) {
               <CardDescription>{t.description}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-xs text-muted-foreground">{t.sectionCount} home page sections</p>
+              <p className="text-xs text-muted-foreground">{t.note}</p>
               {confirmKey === t.key && (
                 <p className="text-sm text-destructive">
                   Switching replaces your current theme&apos;s customizations. Click again to confirm.
@@ -81,7 +98,7 @@ export function ThemeGallery({ slug, themes, currentKey }: ThemeGalleryProps) {
               )}
               <div className="flex flex-wrap gap-2">
                 {!isCurrent && (
-                  <Button disabled={pending} onClick={() => choose(t.key)}>
+                  <Button disabled={pending} onClick={() => choose(t.key, t.engine)}>
                     {pending && choosing === t.key ? <Loader2 className="animate-spin" /> : <Check />}
                     {confirmKey === t.key ? "Confirm switch" : "Use this theme"}
                   </Button>

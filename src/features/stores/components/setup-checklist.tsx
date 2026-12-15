@@ -28,7 +28,7 @@ export function SetupChecklist({
       title: "Connect AMS",
       description: "Add your AMS public and private keys so the store can load products and take orders.",
       done: !!store.settings?.amsConnectedAt,
-      href: `/admin/${store.slug}/settings`,
+      href: `/admin/${store.slug}/ams`,
     },
     {
       title: "Choose your theme",

@@ -12,13 +12,14 @@ import {
 import { themeKeyForHost } from "@/features/storefront/server/host-theme";
 import { themeKeys } from "@/themes/keys";
 import { previewThemeHint } from "@/features/theme/preview-hint";
+import { BUILDER_HEADER, BUILDER_PARAM, isBuilderTheme } from "@/builder/theme-keys";
 
 /**
  * Store pages live under /t/<theme>/<host>/… (one route tree and root layout
  * per code theme). That prefix is internal; visitors never see it.
  */
 const THEME_PREFIX = "/t/";
-const ADMIN_PATHS = ["/admin", "/login", "/register"];
+const ADMIN_PATHS = ["/admin", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email"];
 
 export async function proxy(request: NextRequest) {
   const host = normalizeHost(request.headers.get("host") ?? "");
@@ -27,12 +28,14 @@ export async function proxy(request: NextRequest) {
   // ---- Admin host: the CMS itself -------------------------------------
   if (isAdminHost(host)) {
     if (pathname === "/") return NextResponse.redirect(new URL("/admin", request.url));
-    if (pathname.startsWith(THEME_PREFIX)) {
+    if (pathname.startsWith(THEME_PREFIX) || pathname.startsWith("/s/")) {
       return NextResponse.rewrite(new URL("/_not-found", request.url));
     }
     // Optimistic auth check; requireUser() does the real one.
     if (pathname.startsWith("/admin") && !request.cookies.has(SESSION_COOKIE)) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      const login = new URL("/login", request.url);
+      if (pathname !== "/admin") login.searchParams.set("next", pathname);
+      return NextResponse.redirect(login);
     }
     return NextResponse.next();
   }
@@ -50,11 +53,16 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(STORE_HOST_HEADER, host);
   requestHeaders.delete(PREVIEW_HEADER);
+  requestHeaders.delete(BUILDER_HEADER);
   if (preview) requestHeaders.set(PREVIEW_HEADER, preview);
+  if (preview && request.nextUrl.searchParams.has(BUILDER_PARAM)) requestHeaders.set(BUILDER_HEADER, "1");
 
   const url = request.nextUrl.clone();
   if (theme === null) {
     url.pathname = "/_not-found";
+  } else if (isBuilderTheme(theme)) {
+    // Builder themes share one route tree.
+    url.pathname = `/s/${encodeURIComponent(host)}${pathname === "/" ? "" : pathname}`;
   } else if (!themeKeys.includes(theme)) {
     // Store exists but has no theme yet: "coming soon" page.
     url.pathname = `${THEME_PREFIX}none/${encodeURIComponent(host)}`;

@@ -17,8 +17,12 @@ export function newSlideId() {
 }
 
 export function emptySlide(): Slide {
-  return { id: newSlideId(), image: "", mobileImage: "", title: "", text: "", buttonText: "", buttonLink: "" };
+  return { id: newSlideId(), image: "", mobileImage: "", title: "", text: "", buttonText: "", buttonLink: "", bgColor: "", align: "left", imagePosition: "center", active: true };
 }
+
+const COLOR = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%/]+\))$/;
+const ALIGNS = ["left", "center", "right"] as const;
+const POSITIONS = ["center", "top", "bottom", "left", "right"] as const;
 
 /** Validates slides from the editor or the database. Safe on user input. */
 export function normalizeSlides(input: unknown): Slide[] {
@@ -35,6 +39,10 @@ export function normalizeSlides(input: unknown): Slide[] {
         text: str(s.text, 1000),
         buttonText: str(s.buttonText, 60),
         buttonLink: link(s.buttonLink),
+        bgColor: typeof s.bgColor === "string" && COLOR.test(s.bgColor.trim()) ? s.bgColor.trim() : "",
+        align: ALIGNS.find((a) => a === s.align) ?? "left",
+        imagePosition: POSITIONS.find((p) => p === s.imagePosition) ?? "center",
+        active: s.active !== false,
       },
     ];
   });

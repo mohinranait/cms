@@ -1,0 +1,25 @@
+{
+  // Strict type check for the CMS's own code. The ported themes are not
+  // strict-null-safe, so the root tsconfig keeps `strict: false`;
+  // `pnpm typecheck` runs both configs.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "incremental": false
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/features/**/*",
+    "src/builder/**/*",
+    "src/app/(store-builder)/**/*",
+    "src/lib/**/*",
+    "src/services/**/*",
+    "src/components/**/*",
+    "src/config/**/*",
+    "src/hooks/**/*",
+    "src/app/(cms)/**/*",
+    "src/app/api/**/*",
+    "src/app/media/**/*",
+    "src/proxy.ts"
+  ]
+}

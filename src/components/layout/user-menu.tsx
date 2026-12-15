@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Store } from "lucide-react";
+import { LogOut, Store, UserCog } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -59,6 +59,10 @@ export function UserMenu({
         <DropdownMenuItem render={<Link href="/admin" />}>
           <Store />
           All stores
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/admin/account" />}>
+          <UserCog />
+          Account settings
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => logoutAction()}>
           <LogOut />

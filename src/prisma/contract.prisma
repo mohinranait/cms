@@ -22,9 +22,12 @@ model User {
   email        String        @unique
   name         String
   /// scrypt hash, see src/lib/password.ts
-  passwordHash String
-  sessions     Session[]
-  memberships  StoreMember[]
+  passwordHash    String
+  /// Set when the user opened the link from the verification email
+  emailVerifiedAt DateTime?
+  sessions        Session[]
+  memberships     StoreMember[]
+  authTokens      AuthToken[]
   +Timestamps
 
   @@map("users")
@@ -41,6 +44,28 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+enum AuthTokenPurpose {
+  @@type("pg/text@1")
+  VERIFY_EMAIL   = "verify_email"
+  RESET_PASSWORD = "reset_password"
+}
+
+/// One-time link sent by email (verify email, reset password).
+/// The link holds a random token; only its hash is stored.
+model AuthToken {
+  /// SHA-256 hex of the token
+  id        String           @id
+  purpose   AuthTokenPurpose
+  userId    Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt temporal.CreatedAt
+
+  @@index([userId])
+  @@map("auth_tokens")
 }
 
 enum MemberRole {
@@ -80,6 +105,15 @@ model Tenant {
   /// URL-safe identifier, e.g. "glossyglow". Also the free subdomain.
   slug     String          @unique
   name     String
+  description  String      @default("")
+  contactEmail String      @default("")
+  contactPhone String      @default("")
+  /// ISO 3166-1 alpha-2, e.g. "BD"
+  country      String      @default("BD")
+  /// ISO 4217, e.g. "BDT"
+  currency     String      @default("BDT")
+  /// IANA time zone, e.g. "Asia/Dhaka"
+  timezone     String      @default("Asia/Dhaka")
   status   TenantStatus    @default(ACTIVE)
   domains  Domain[]
   members  StoreMember[]
@@ -87,6 +121,9 @@ model Tenant {
   theme    ThemeConfig?
   media    Media[]
   sliders  Slider[]
+  pages    Page[]
+  menus    Menu[]
+  siteThemes StoreTheme[]
   +Timestamps
 
   @@map("tenants")
@@ -182,4 +219,73 @@ model Slider {
 
   @@index([tenantId])
   @@map("sliders")
+}
+
+// ---------------------------------------------------------------------------
+// Page builder (src/builder)
+// ---------------------------------------------------------------------------
+
+/**
+ * Global settings, header and footer of a store for one builder theme.
+ * One row per theme the store has used, so switching back restores the
+ * customization. `draft` / `published` follow SiteDoc in src/builder/types.ts.
+ */
+model StoreTheme {
+  id          Uuid                 @id @onCreate(uuid(7))
+  tenantId    Uuid
+  tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  themeKey    String
+  draft       Json(storage: jsonb)
+  published   Json(storage: jsonb)
+  publishedAt DateTime?
+  +Timestamps
+
+  @@unique([tenantId, themeKey])
+  @@map("store_themes")
+}
+
+/**
+ * A page of a store: a built-in one (home, shop, product, cart, checkout…)
+ * or the owner's own (About, Services…). Pages don't depend on the theme.
+ * `draft` / `published` follow PageDoc in src/builder/types.ts.
+ */
+model Page {
+  id             Uuid                 @id @onCreate(uuid(7))
+  tenantId       Uuid
+  tenant         Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// PageKind in src/builder/types.ts ("home", "shop", …, "custom")
+  kind           String
+  title          String
+  /// URL path segment; "" for home. Unique per store.
+  slug           String
+  seoTitle       String               @default("")
+  seoDescription String               @default("")
+  seoImage       String               @default("")
+  draft          Json(storage: jsonb)
+  published      Json(storage: jsonb)
+  /// null until first published; custom pages 404 for visitors until then
+  publishedAt    DateTime?
+  +Timestamps
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, kind])
+  @@map("pages")
+}
+
+/**
+ * A navigation menu (header, footer…). `items` is a tree of MenuItem
+ * (src/features/menus/types.ts). Widgets refer to it by id or handle.
+ */
+model Menu {
+  id       Uuid                 @id @onCreate(uuid(7))
+  tenantId Uuid
+  tenant   Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// "main", "footer", "help" or the owner's own; unique per store
+  handle   String
+  name     String
+  items    Json(storage: jsonb)
+  +Timestamps
+
+  @@unique([tenantId, handle])
+  @@map("menus")
 }

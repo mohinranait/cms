@@ -26,6 +26,14 @@ const envSchema = z.object({
   STORE_CNAME_TARGET: z.string().optional(),
   /** Server IPv4 for apex (root) domains' A record, shown in DNS instructions */
   STORE_IP: z.string().optional(),
+  /**
+   * SMTP server for account emails (verification, password reset), e.g.
+   * "smtps://user:pass@smtp.example.com:465". When unset, emails are printed
+   * to the server log instead of being sent.
+   */
+  SMTP_URL: z.url().optional(),
+  /** Sender of account emails */
+  EMAIL_FROM: z.string().default("Akaar CMS <no-reply@akaar.local>"),
 });
 
 const parsed = envSchema.safeParse(process.env);

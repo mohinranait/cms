@@ -7,6 +7,14 @@ export type Slide = {
   text: string;
   buttonText: string;
   buttonLink: string;
+  /** Behind the image (or instead of it) */
+  bgColor: string;
+  /** Text and button alignment */
+  align: "left" | "center" | "right";
+  /** Which part of the image stays visible when it is cropped */
+  imagePosition: "center" | "top" | "bottom" | "left" | "right";
+  /** Hidden from visitors when false */
+  active: boolean;
 };
 
 export interface SliderSummary {
